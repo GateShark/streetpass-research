@@ -22,6 +22,9 @@ Always check the magic after a read; a mismatch means the box is missing or the 
 ## Outbox rebuild
 To replace your outgoing data: delete the old outbox message, write a new one with WriteMessageWithHMAC. Pass an all-zero ID buffer; CECD only generates the ID and HMAC trailer in that case, and make sure OutboxInfo and OBIndex agree with it. Keep the outbox max size well above one message (we use 0x8000). Idle only; on busy, retry on a later poll.
 
+## Inbox
+CECD does not evict old inbox messages. Reading a message and clearing the MBoxInfo new-data flags leaves it in the box. For `send_method` 0 or 1, a full inbox (`num_messages` >= `max_num_messages` or `box_size` >= `max_box_size`) is skipped for the whole exchange, so that title neither sends nor receives. Delete each processed message after the app has saved it, then rewrite Inbox BoxInfo. See [INBOX.md](INBOX.md).
+
 ## HMAC
 Messages carry an HMAC-SHA256 trailer over the body. The 32-byte key lives in MBoxInfo; we use one fixed key per app, the same on every console, so two units running the same app can verify each other's messages. Verify received bodies before trusting them.
 
